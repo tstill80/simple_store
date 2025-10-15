@@ -6,14 +6,31 @@
 #   movies = Movie.create([{ name: 'Star Wars' }, { name: 'Lord of the Rings' }])
 #   Character.create(name: 'Luke', movie: movies.first)
 
-# Create 676 products using Faker
-676.times do
+require "csv"
+
+# Clear existing data
+Product.destroy_all
+Category.destroy_all
+
+# Load data from CSV
+csv_file = Rails.root.join('db/products.csv')
+csv_data = File.read(csv_file)
+
+products = CSV.parse(csv_data, headers: true)
+
+products.each do |product|
+  # Create or find category
+  category = Category.find_or_create_by(name: product['category'])
+  
+  # Create product with category association
   Product.create!(
-    title: Faker::Commerce.product_name,
-    description: Faker::Lorem.paragraph(sentence_count: 2),
-    price: Faker::Commerce.price(range: 1.0..999.99),
-    stock_quantity: Faker::Number.between(from: 0, to: 100)
+    title: product['name'],
+    description: product['description'],
+    price: product['price'].to_f,
+    stock_quantity: product['stock quantity'].to_i,
+    category: category
   )
 end
 
+puts "Created #{Category.count} categories"
 puts "Created #{Product.count} products"
